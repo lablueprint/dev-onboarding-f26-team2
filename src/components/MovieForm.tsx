@@ -36,14 +36,14 @@ function isWholeNumberInRange(value: string, min: number, max: number) {
 
 // TODO(Isaiah, Sprint 1): inputs, validation, submit
 export function MovieForm(props: Props) {
-  const [title, setTitle] = useState("");
-  const [year, setYear] = useState("");
-  const [runtime, setRuntime] = useState("");
-  const [director, setDirector] = useState("");
-  const [cast, setCast] = useState("");
-  const [synopsis, setSynopsis] = useState("");
-  const [posterUrl, setPosterUrl] = useState("");
-  const [genre, setGenre] = useState<Genre | null>(null);
+  const [title, setTitle] = useState(props.initialValues?.title??"");
+  const [year, setYear] = useState(String(props.initialValues?.year??""));
+  const [runtime, setRuntime] = useState(String(props.initialValues?.runtimeMinutes??""));
+  const [director, setDirector] = useState(props.initialValues?.director??"");
+  const [cast, setCast] = useState(props.initialValues?.cast.join(",")??"");
+  const [synopsis, setSynopsis] = useState(props.initialValues?.synopsis??"");
+  const [posterUrl, setPosterUrl] = useState(props.initialValues?.posterUrl??"");
+  const [genre, setGenre] = useState<Genre | null>(props.initialValues?.genre??null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -122,6 +122,8 @@ export function MovieForm(props: Props) {
             placeholder="e.g. Spider-Man: Into the Spider-Verse"
             value={title}
             onChangeText={setTitle}
+            style={[styles.input, { color: theme.text, borderColor: theme.textSecondary }]}
+            placeholderTextColor={theme.textSecondary}
           />
           {errors.title && (
             <ThemedText type="small" style={styles.error}>
@@ -143,7 +145,7 @@ export function MovieForm(props: Props) {
                       backgroundColor: selected
                         ? theme.backgroundSelected
                         : theme.backgroundElement,
-                      borderColor: selected ? theme.text : "transparent",
+                      borderColor: selected ? theme.text : "black",
                     },
                   ]}
                 >
@@ -164,6 +166,8 @@ export function MovieForm(props: Props) {
             keyboardType="number-pad"
             value={year}
             onChangeText={setYear}
+            style={[styles.input, { color: theme.text, borderColor: theme.textSecondary }]}
+            placeholderTextColor={theme.textSecondary}
           />
           {errors.year && (
             <ThemedText type="small" style={styles.error}>
@@ -177,6 +181,8 @@ export function MovieForm(props: Props) {
             keyboardType="number-pad"
             value={runtime}
             onChangeText={setRuntime}
+            style={[styles.input, { color: theme.text, borderColor: theme.textSecondary }]}
+            placeholderTextColor={theme.textSecondary}
           />
           {errors.runtime && (
             <ThemedText type="small" style={styles.error}>
@@ -189,6 +195,8 @@ export function MovieForm(props: Props) {
             placeholder="e.g. Bob Persichetti"
             value={director}
             onChangeText={setDirector}
+            style={[styles.input, { color: theme.text, borderColor: theme.textSecondary }]}
+            placeholderTextColor={theme.textSecondary}
           />
           {errors.director && (
             <ThemedText type="small" style={styles.error}>
@@ -201,6 +209,8 @@ export function MovieForm(props: Props) {
             placeholder="e.g. Shameik Moore, Jake Johnson"
             value={cast}
             onChangeText={setCast}
+            style={[styles.input, { color: theme.text, borderColor: theme.textSecondary }]}
+            placeholderTextColor={theme.textSecondary}
           />
           {errors.cast && (
             <ThemedText type="small" style={styles.error}>
@@ -214,6 +224,8 @@ export function MovieForm(props: Props) {
             multiline={true}
             value={synopsis}
             onChangeText={setSynopsis}
+            style={[styles.input, { color: theme.text, borderColor: theme.textSecondary }]}
+            placeholderTextColor={theme.textSecondary}
           />
           {errors.synopsis && (
             <ThemedText type="small" style={styles.error}>
@@ -229,6 +241,8 @@ export function MovieForm(props: Props) {
             autoCorrect={false}
             value={posterUrl}
             onChangeText={setPosterUrl}
+            style={[styles.input, { color: theme.text, borderColor: theme.textSecondary }]}
+            placeholderTextColor={theme.textSecondary}
           />
           {errors.posterUrl && (
             <ThemedText type="small" style={styles.error}>
@@ -264,8 +278,9 @@ const styles = StyleSheet.create({
   chip: {
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
-    borderRadius: 999,
+    borderRadius: 100,
     borderWidth: 1,
+    
   },
   error: {
     color: "red",
@@ -281,5 +296,10 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontWeight: "600",
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 15,
+    padding: 10,
   },
 });
