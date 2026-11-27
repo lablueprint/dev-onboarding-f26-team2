@@ -21,6 +21,7 @@ export default function EditMovieScreen() {
           await updateMovie(id, values);
           router.back();
         }}
+        onCancel={() => router.back()}
       />
     </View>
   );
