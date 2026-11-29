@@ -42,6 +42,25 @@ app.get('/movies/:id', (req, res) => {
   res.json(movie);
 });
 
+app.post('/movies', (req, res) => {
+  const body = req.body ?? {};
+  const movie = {
+    id: String(Date.now()),
+    title: body.title,
+    genre: body.genre,
+    year: body.year,
+    runtimeMinutes: body.runtimeMinutes,
+    director: body.director,
+    cast: body.cast,
+    rating: 0,
+    posterUrl: body.posterUrl,
+    synopsis: body.synopsis,
+  };
+  movies = [movie, ...movies];
+  saveMovies();
+  res.status(201).json(movie);
+});
+
 const port = 3000;
 app.listen(port, '0.0.0.0', () => {
   console.log(`Movie API listening on http://0.0.0.0:${port}`);
