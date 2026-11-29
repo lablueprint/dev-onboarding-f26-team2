@@ -125,6 +125,25 @@ app.post('/movies', (req, res) => {
   res.status(201).json(movie);
 });
 
+app.put('/movies/:id', (req, res) => {
+  const existing = movies.find((item) => item.id === req.params.id);
+  if (!existing) {
+    res.status(404).json({ error: 'Movie not found' });
+    return;
+  }
+
+  const { movie: input, error } = parseNewMovie(req.body);
+  if (error) {
+    res.status(400).json({ error });
+    return;
+  }
+
+  const updated = { ...input, id: existing.id, rating: existing.rating };
+  movies = movies.map((item) => (item.id === existing.id ? updated : item));
+  saveMovies();
+  res.json(updated);
+});
+
 // Malformed JSON bodies and other errors get a JSON response instead of Express's HTML page.
 app.use((err, req, res, next) => {
   const status = err.status >= 400 && err.status < 500 ? err.status : 500;
