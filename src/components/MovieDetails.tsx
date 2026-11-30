@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import StarRating from '@/components/StarRating';
 import { Spacing } from '@/constants/theme';
 import type { Movie } from '@/types/movie';
+import { useMyRating } from '@/hooks/useMyRating';
 
 type Props = {
   movie: Movie;
@@ -18,6 +20,7 @@ function formatRuntime(minutes: number): string {
 // TODO(Dexton, Sprint 1): show all the movie info
 export function MovieDetails({ movie }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const { rating: myRating, setRating: setMyRating } = useMyRating(movie.id);
 
   return (
     <View>
@@ -30,11 +33,20 @@ export function MovieDetails({ movie }: Props) {
       <ThemedText>{formatRuntime(movie.runtimeMinutes)} </ThemedText>
       <ThemedText>Directed by {movie.director}</ThemedText>
       <ThemedText>Rating: {movie.rating} / 5</ThemedText>
+      <StarRating value={movie.rating} />
 
-         <ThemedText type="subtitle">Cast</ThemedText>
+      <ThemedText type="subtitle">Your rating</ThemedText>
+      <StarRating value={myRating} onChange={setMyRating} size={32} />
+      {myRating === 0 && <ThemedText>Tap to rate</ThemedText>}
+      <Pressable onPress={() => setMyRating(0)}>
+        <ThemedText type="linkPrimary">Clear</ThemedText>
+      </Pressable>
+
+      <ThemedText type="subtitle">Cast</ThemedText>
       {movie.cast.map((actor) => (
         <ThemedText key={actor}>{actor}</ThemedText>
       ))}
+    
 
       <ThemedText type="subtitle">Synopsis</ThemedText>
       <ThemedText numberOfLines={expanded ? undefined : 3}>
