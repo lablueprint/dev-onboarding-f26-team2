@@ -121,6 +121,10 @@ export function MovieForm(props: Props) {
           posterUrl.trim() ||
           `https://picsum.photos/seed/${Date.now()}/400/600`,
       });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Something went wrong.";
+      Alert.alert("Couldn't save", message);
     } finally {
       setSubmitting(false);
     }
