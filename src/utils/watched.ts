@@ -1,10 +1,17 @@
-import type { Movie, WatchedFilter } from '@/types/movie';
+import type { Movie, WatchedFilter } from "@/types/movie";
 
-// TODO(Eda, Sprint 2): filter by all / watched / unwatched
 export function filterByWatched(
   movies: Movie[],
   filter: WatchedFilter,
-  watchedIds: string[]
+  watchedIds: string[],
 ): Movie[] {
+  if (filter === "watched") {
+    return movies.filter((movie) => watchedIds.includes(movie.id));
+  }
+
+  if (filter === "unwatched") {
+    return movies.filter((movie) => !watchedIds.includes(movie.id));
+  }
+
   return movies;
 }

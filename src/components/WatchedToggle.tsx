@@ -1,19 +1,23 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from "react-native";
 
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { ThemedText } from "@/components/themed-text";
+import { Spacing } from "@/constants/theme";
+import { useWatched } from "@/context/WatchedContext";
 
 type Props = {
   movieId: string;
 };
 
-// TODO(Eda, Sprint 2): "Mark as watched" button
 export function WatchedToggle({ movieId }: Props) {
+  const context = useWatched();
+
   return (
     <View style={styles.container}>
-      <ThemedText type="small" themeColor="textSecondary">
-        Watched button for movie {movieId} goes here
-      </ThemedText>
+      <Pressable onPress={() => context.toggleWatched(movieId)}>
+        <ThemedText type="small" themeColor="textSecondary">
+          {context.isWatched(movieId) ? "✓ Watched" : "Mark as watched"}
+        </ThemedText>
+      </Pressable>
     </View>
   );
 }
