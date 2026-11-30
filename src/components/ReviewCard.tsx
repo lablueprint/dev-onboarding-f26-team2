@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -8,9 +8,10 @@ import { timeAgo } from '@/utils/date';
 
 type Props = {
   review: Review;
+  onDelete?: () => void;
 };
 
-export function ReviewCard({ review }: Props) {
+export function ReviewCard({ review, onDelete }: Props) {
   const theme = useTheme();
 
   return (
@@ -30,6 +31,15 @@ export function ReviewCard({ review }: Props) {
         <ThemedText type="small" accessibilityLabel={`${review.rating} out of 5 stars`}>
           {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
         </ThemedText>
+        {onDelete && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Delete review by ${review.author}`}
+            onPress={onDelete}
+            style={styles.deleteButton}>
+            <ThemedText>🗑</ThemedText>
+          </Pressable>
+        )}
       </View>
       <ThemedText type="small">{review.text}</ThemedText>
     </View>
@@ -57,5 +67,11 @@ const styles = StyleSheet.create({
   },
   author: {
     flex: 1,
+  },
+  deleteButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
