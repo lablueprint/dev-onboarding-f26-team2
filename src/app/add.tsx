@@ -1,5 +1,5 @@
+import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { router } from 'expo-router';
 
 import { MovieForm } from "@/components/MovieForm";
 import { Spacing } from "@/constants/theme";
@@ -11,8 +11,9 @@ export default function AddMovieScreen() {
       <MovieForm
         onSubmit={async (values) => {
           await addMovie(values);
-          router.back()
+          router.back();
         }}
+        onCancel={() => router.back()}
       />
     </View>
   );
