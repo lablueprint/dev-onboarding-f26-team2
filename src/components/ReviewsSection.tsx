@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ReviewCard } from '@/components/ReviewCard';
+import { ReviewForm } from '@/components/ReviewForm';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { REVIEWS } from '@/data/reviews';
 import { useTheme } from '@/hooks/use-theme';
+import { useReviews, type ReviewDraft } from '@/hooks/useReviews';
 
 type Props = {
   movieId: string;
@@ -13,7 +14,7 @@ type Props = {
 
 /** Movie-scoped rating summary and sortable reviews, initially limited to three cards. */
 export function ReviewsSection({ movieId }: Props) {
-  // Reset sorting and expansion when the detail screen switches movies.
+  // Reset sorting, expansion, and the draft when the detail screen switches movies.
   return <MovieReviews key={movieId} movieId={movieId} />;
 }
 
@@ -21,13 +22,67 @@ function MovieReviews({ movieId }: Props) {
   const theme = useTheme();
   const [sortBy, setSortBy] = useState<'newest' | 'rating'>('newest');
   const [showAll, setShowAll] = useState(false);
-  const reviews = REVIEWS.filter((review) => review.movieId === movieId);
+  const [writing, setWriting] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
+  const { reviews, addReview, deleteReview } = useReviews(movieId);
   const total = reviews.length;
+
+  async function postReview(draft: ReviewDraft) {
+    await addReview(draft);
+    Keyboard.dismiss();
+    setSortBy('newest');
+    setWriting(false);
+  }
+
+  function confirmDelete(id: string) {
+    async function remove() {
+      setDeleteError(false);
+      try {
+        await deleteReview(id);
+      } catch {
+        setDeleteError(true);
+      }
+    }
+
+    const title = 'Delete your review?';
+    const message = 'This removes it from this device.';
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n${message}`)) void remove();
+      return;
+    }
+    Alert.alert(title, message, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: remove },
+    ]);
+  }
+
+  const reviewHeader = (
+    <>
+      <ThemedText type="smallBold" accessibilityRole="header">Reviews ({total})</ThemedText>
+      {writing ? (
+        <ReviewForm onSubmit={postReview} onCancel={() => setWriting(false)} />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setWriting(true)}
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: theme.backgroundSelected },
+            pressed && styles.pressed,
+          ]}>
+          <ThemedText type="smallBold">Write a review</ThemedText>
+        </Pressable>
+      )}
+      {deleteError && (
+        <ThemedText type="small" accessibilityRole="alert">Could not delete your review. Try again.</ThemedText>
+      )}
+    </>
+  );
 
   if (total === 0) {
     return (
       <View style={styles.container}>
-        <ThemedText type="smallBold" accessibilityRole="header">Reviews (0)</ThemedText>
+        {reviewHeader}
         <ThemedText type="small" themeColor="textSecondary">
           No reviews yet.
         </ThemedText>
@@ -44,7 +99,7 @@ function MovieReviews({ movieId }: Props) {
 
   return (
     <View style={styles.container}>
-      <ThemedText type="smallBold" accessibilityRole="header">Reviews ({total})</ThemedText>
+      {reviewHeader}
 
       <View style={styles.summary}>
         <View style={styles.average}>
@@ -102,7 +157,13 @@ function MovieReviews({ movieId }: Props) {
         </Pressable>
       </View>
 
-      {visibleReviews.map((review) => <ReviewCard key={review.id} review={review} />)}
+      {visibleReviews.map((review) => (
+        <ReviewCard
+          key={review.id}
+          review={review}
+          onDelete={review.isOwn ? () => confirmDelete(review.id) : undefined}
+        />
+      ))}
 
       {!showAll && total > 3 && (
         <Pressable
