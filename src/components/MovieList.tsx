@@ -9,9 +9,15 @@ type Props = {
   movies: Movie[];
   refreshing?: boolean;
   onRefresh?: () => void;
+  emptyMessage?: string;
 };
 
-export function MovieList({ movies, refreshing = false, onRefresh }: Props) {
+export function MovieList({
+  movies,
+  refreshing = false,
+  onRefresh,
+  emptyMessage = 'No movies found',
+}: Props) {
   return (
     <FlatList
       data={movies}
@@ -22,7 +28,7 @@ export function MovieList({ movies, refreshing = false, onRefresh }: Props) {
       contentContainerStyle={styles.container}
       ListEmptyComponent={
         <ThemedText themeColor="textSecondary" style={styles.empty}>
-          No movies found
+          {emptyMessage}
         </ThemedText>
       }
     />

@@ -1,22 +1,30 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MovieList } from '@/components/MovieList';
+import { useWatchlist } from '@/context/WatchlistContext';
+import { useMovies } from '@/hooks/useMovies';
 
-// TODO(Dhruv, Sprint 2): show movies on the watchlist
 export default function WatchlistScreen() {
+  const { movies, loading, refetch } = useMovies();
+  const { watchlistIds } = useWatchlist();
+
+  // Keep only the movies whose id is in the saved list.
+  const savedMovies = movies.filter((movie) => watchlistIds.includes(movie.id));
+
   return (
     <View style={styles.container}>
-      <ThemedText themeColor="textSecondary">Movies on your watchlist will show up here.</ThemedText>
+      <MovieList
+        movies={savedMovies}
+        refreshing={loading}
+        onRefresh={refetch}
+        emptyMessage="Nothing saved yet"
+      />
     </View>
-  );
+  );  
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.four,
   },
 });
