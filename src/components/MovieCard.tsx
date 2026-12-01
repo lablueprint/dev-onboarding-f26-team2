@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useWatchlist } from '@/context/WatchlistContext';
 import { useTheme } from '@/hooks/use-theme';
 import type { Movie } from '@/types/movie';
 
@@ -15,12 +16,24 @@ type Props = {
 export function MovieCard({ movie }: Props) {
   const theme = useTheme();
   const [expanded, setExpanded] = useState(false);
+  const { isInWatchlist, toggleWatchlist } = useWatchlist();
+  const saved = isInWatchlist(movie.id);
 
   return (
     <Pressable
       onPress={() => router.push(`/movie/${movie.id}`)}
       style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
-      <Image source={movie.posterUrl} style={styles.poster} contentFit="cover" />
+      {/* This View lets the button sit on top of the poster */}
+      <View>
+        <Image source={movie.posterUrl} style={styles.poster} contentFit="cover" />
+        <Pressable
+          onPress={() => toggleWatchlist(movie.id)}
+          hitSlop={8}
+          accessibilityLabel={saved ? 'Remove from watchlist' : 'Add to watchlist'}
+          style={styles.watchlistButton}>
+          <Text style={styles.watchlistIcon}>{saved ? '✅' : '➕'}</Text>
+        </Pressable>
+      </View>
       <View style={styles.info}>
         <ThemedText type="smallBold">{movie.title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -48,6 +61,20 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 200,
     borderRadius: 8,
+  },
+  watchlistButton: {
+    position: 'absolute',
+    top: Spacing.two,
+    right: Spacing.two,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+  },
+  watchlistIcon: {
+    fontSize: 18,
   },
   info: {
     marginTop: Spacing.two,
